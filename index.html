@@ -1,1 +1,363 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080c12">
+<title>KAIRO AI TRADING</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#080c12;
+  color:#e8edf5;
+  font-family:Arial,sans-serif;
+  font-size:14px;
+}
+header{
+  padding:18px 16px;
+  background:#101722;
+  border-bottom:1px solid #263244;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#00e5a0}
+.status{color:#00e5a0;font-size:11px}
+.container{max-width:900px;margin:auto;padding:15px}
+.card{
+  background:#101722;
+  border:1px solid #263244;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:14px;
+}
+h2{font-size:15px;margin:0 0 15px;color:#aab8ca}
+h3{font-size:13px;color:#8b9bb0}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.metric{
+  background:#151f2d;
+  padding:14px;
+  border-radius:9px;
+}
+.metric small{color:#8b9bb0}
+.metric strong{
+  display:block;
+  font-size:21px;
+  margin-top:8px;
+}
+.green{color:#00e5a0}
+.red{color:#ff5364}
+.yellow{color:#ffc857}
+input{
+  width:100%;
+  background:#080e17;
+  border:1px solid #334155;
+  border-radius:7px;
+  padding:12px;
+  color:white;
+  margin:6px 0 13px;
+  font-size:15px;
+}
+label{color:#aab8ca;font-size:12px}
+button{
+  width:100%;
+  border:0;
+  border-radius:8px;
+  padding:14px;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+}
+.analyze{background:#00d99a;color:#06120e}
+.signal{
+  text-align:center;
+  padding:20px;
+  background:#151f2d;
+  border-radius:10px;
+}
+.signal strong{font-size:30px;display:block;margin:10px}
+.result{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+.result div{
+  background:#080e17;
+  border-radius:8px;
+  padding:12px;
+}
+.result small{color:#8b9bb0}
+.result b{display:block;margin-top:7px;font-size:16px}
+.history{
+  font-size:12px;
+  color:#aab8ca;
+  border-bottom:1px solid #263244;
+  padding:10px 0;
+}
+.note{
+  font-size:11px;
+  color:#8291a5;
+  line-height:1.7;
+}
+footer{
+  text-align:center;
+  padding:20px;
+  color:#637287;
+  font-size:11px;
+}
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+ .result{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">KAIRO<span> AI</span></div>
+  <div class="status">● SYSTEM READY</div>
+</header>
+
+<main class="container">
+
+  <div class="card">
+    <h2>MARKET OVERVIEW</h2>
+    <div class="grid">
+      <div class="metric">
+        <small>TRADING PAIR</small>
+        <strong>XAUUSD</strong>
+      </div>
+      <div class="metric">
+        <small>TIMEFRAME</small>
+        <strong>M5</strong>
+      </div>
+      <div class="metric">
+        <small>ENGINE</small>
+        <strong class="green">READY</strong>
+      </div>
+      <div class="metric">
+        <small>MODE</small>
+        <strong class="yellow">DEMO</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AI MARKET ANALYSIS</h2>
+    <p class="note">
+      Masukkan nilai indikator dari chart MT5.
+      Gunakan candle yang sudah ditutup agar sinyal
+      tidak berubah-ubah selama candle berjalan.
+    </p>
+
+    <label>Harga XAUUSD saat analisis</label>
+    <input id="price" type="number" step="0.01"
+      placeholder="Contoh: 2650.50">
+
+    <label>EMA 20</label>
+    <input id="ema20" type="number" step="0.01"
+      placeholder="Masukkan EMA 20">
+
+    <label>EMA 50</label>
+    <input id="ema50" type="number" step="0.01"
+      placeholder="Masukkan EMA 50">
+
+    <label>RSI 14</label>
+    <input id="rsi" type="number" step="0.1"
+      placeholder="Contoh: 56">
+
+    <label>ATR 14</label>
+    <input id="atr" type="number" step="0.01"
+      placeholder="Masukkan ATR 14">
+
+    <button class="analyze" onclick="analyze()">
+      ANALYZE MARKET
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>KA IRO SIGNAL ENGINE</h2>
+
+    <div class="signal">
+      <small>ANALYSIS RESULT</small>
+      <strong id="signal" class="yellow">WAIT</strong>
+      <div id="reason" class="note">
+        Masukkan indikator untuk memulai analisis.
+      </div>
+    </div>
+
+    <div class="result">
+      <div>
+        <small>ENTRY PRICE</small>
+        <b id="entry">--</b>
+      </div>
+      <div>
+        <small>STOP LOSS</small>
+        <b id="sl" class="red">--</b>
+      </div>
+      <div>
+        <small>TAKE PROFIT</small>
+        <b id="tp" class="green">--</b>
+      </div>
+      <div>
+        <small>RISK AMOUNT</small>
+        <b id="riskmoney">--</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>RISK MANAGEMENT</h2>
+
+    <label>Modal akun demo (USD)</label>
+    <input id="balance" type="number" value="1000">
+
+    <label>Risiko per transaksi (%)</label>
+    <input id="risk" type="number" value="0.25"
+      min="0.01" max="1" step="0.01">
+
+    <label>Risk / Reward Ratio</label>
+    <input id="rr" type="number" value="1.5"
+      min="1" max="5" step="0.1">
+
+    <label>ATR Stop Loss Multiplier</label>
+    <input id="multiplier" type="number" value="1.5"
+      min="0.5" max="5" step="0.1">
+
+    <p class="note">
+      Risiko uang dihitung dari modal dan persentase risiko.
+      Ukuran lot belum dihitung karena membutuhkan spesifikasi
+      kontrak, tick value, dan tick size broker.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>ANALYSIS HISTORY</h2>
+    <div id="history" class="note">
+      Belum ada analisis.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ABOUT KAIRO</h2>
+    <p class="note">
+      KAIRO AI Trading V1.0 adalah dashboard analisis
+      teknikal XAUUSD menggunakan EMA 20, EMA 50,
+      RSI 14 dan ATR 14.
+      Sistem ini merupakan prototype berbasis aturan,
+      bukan model machine learning.
+    </p>
+    <p class="note">
+      Tidak terhubung dengan harga live, broker,
+      atau eksekusi transaksi otomatis.
+      Seluruh hasil merupakan analisis berdasarkan
+      data yang dimasukkan pengguna.
+    </p>
+  </div>
+
+</main>
+
+<footer>
+  KAIRO AI TRADING © 2026<br>
+  EDUCATIONAL & DEMO PURPOSE ONLY
+</footer>
+
+<script>
+function val(id){
+  return Number(document.getElementById(id).value);
+}
+
+function analyze(){
+  const price=val("price");
+  const fast=val("ema20");
+  const slow=val("ema50");
+  const rsi=val("rsi");
+  const atr=val("atr");
+  const balance=val("balance");
+  const risk=val("risk");
+  const rr=val("rr");
+  const multiplier=val("multiplier");
+
+  const values=[price,fast,slow,rsi,atr,balance,
+    risk,rr,multiplier];
+
+  if(values.some(x=>!Number.isFinite(x) || x<=0)){
+    alert("Lengkapi semua nilai dengan angka positif.");
+    return;
+  }
+
+  if(rsi>100 || risk>1 || rr>5 ||
+     multiplier>5 || rsi<0){
+    alert("Periksa kembali nilai indikator dan risiko.");
+    return;
+  }
+
+  let direction="WAIT";
+  let reason="Tren dan momentum belum memberikan konfirmasi.";
+
+  if(fast>slow && rsi>50){
+    direction="BUY";
+    reason="EMA 20 di atas EMA 50 dan RSI bullish.";
+  }
+  else if(fast<slow && rsi<50){
+    direction="SELL";
+    reason="EMA 20 di bawah EMA 50 dan RSI bearish.";
+  }
+
+  const riskMoney=balance*risk/100;
+  const distance=atr*multiplier;
+
+  let sl="--";
+  let tp="--";
+
+  if(direction==="BUY"){
+    sl=(price-distance).toFixed(2);
+    tp=(price+distance*rr).toFixed(2);
+  }
+
+  if(direction==="SELL"){
+    sl=(price+distance).toFixed(2);
+    tp=(price-distance*rr).toFixed(2);
+  }
+
+  document.getElementById("signal").textContent=direction;
+  document.getElementById("signal").className=
+    direction==="BUY"?"green":
+    direction==="SELL"?"red":"yellow";
+
+  document.getElementById("reason").textContent=reason;
+  document.getElementById("entry").textContent=price.toFixed(2);
+  document.getElementById("sl").textContent=sl;
+  document.getElementById("tp").textContent=tp;
+  document.getElementById("riskmoney").textContent=
+    "$"+riskMoney.toFixed(2);
+
+  const time=new Date().toLocaleString("id-ID");
+
+  const item=document.createElement("div");
+  item.className="history";
+  item.textContent=time+" | "+direction+
+    " | XAUUSD | "+price.toFixed(2);
+
+  const history=document.getElementById("history");
+
+  if(history.textContent==="Belum ada analisis."){
+    history.textContent="";
+  }
+
+  history.prepend(item);
+}
+</script>
+
+</body>
+</html>
