@@ -1,0 +1,2 @@
+# KAIRO-AI-TRADING
+KAIRO AI Trading System
