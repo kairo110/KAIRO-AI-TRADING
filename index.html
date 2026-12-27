@@ -389,14 +389,13 @@ function generateSignal() {
   document.getElementById("tp1").value = tp1.toFixed(2);
   document.getElementById("tp2").value = tp2.toFixed(2);
 
-  output.innerHTML =
-    '<span class="' + direction.toLowerCase() +
-    '">SIGNAL: ' + direction + '</span><br>' +
-    "Alasan: " + reason +
-    "<br>Entry: " + entry +
-    "<br>Stop Loss: " + sl.toFixed(2) +
-    "<br>TP1: " + tp1.toFixed(2) +
-    "<br>TP2: " + tp2.toFixed(2) +
+  output.textContent =
+  "KAIRO " + mode + ": " + direction +
+  " | " + reason +
+  " | Entry: " + entry +
+  " | SL: " + sl.toFixed(2) +
+  " | TP1: " + tp1.toFixed(2) +
+  " | TP2: " + tp2.toFixed(2) + ".";
     "<br>RR: 1:1.5 dan 1:2" +
     "<br><br>Simulasi aturan teknikal, bukan sinyal terverifikasi.";
 }
