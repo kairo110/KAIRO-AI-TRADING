@@ -308,24 +308,7 @@ function analyze() {
     "<br><br>Catatan: Ini pemeriksaan angka setup, bukan sinyal AI atau konfirmasi market.";
 }
 
-function calculateRisk() {
-  const balance = Number(document.getElementById("balance").value);
-  const risk = Number(document.getElementById("risk").value);
-  const output = document.getElementById("riskResult");
-
-  if (balance <= 0 || risk <= 0 || risk > 5) {
-    output.textContent = "Masukkan modal dan risiko yang valid (maksimal 5%).";
-    return;
-  }
-
-  const amount = balance * risk / 100;
-  output.textContent = "Risiko uang: Rp" +
-    amount.toLocaleString("id-ID") +
-    " (" + risk + "% dari modal).";
-}
-
-document.getElementById("balance").addEventListener("input", calculateRisk);
-document.getElementById("risk").addEventListener("input", calculateRisk);function generateSignal() {
+function generateSignal() {
   const price = Number(document.getElementById("price").value);
   const support = Number(document.getElementById("support").value);
   const resistance = Number(document.getElementById("resistance").value);
@@ -339,36 +322,50 @@ document.getElementById("risk").addEventListener("input", calculateRisk);functio
     return;
   }
 
-  const nearSupport = (price - support) / price <= 0.002 &&
-                      price >= support;
-  const nearResistance = (resistance - price) / price <= 0.002 &&
-                         price <= resistance;
+  const range = resistance - support;
+  const nearSupport = price >= support &&
+    price <= support + range * 0.15;
+
+  const nearResistance = price <= resistance &&
+    price >= resistance - range * 0.15;
+
+  const breakout = price > resistance;
+  const breakdown = price < support;
 
   let direction = "WAIT";
+  let reason = "Belum ada konfirmasi setup.";
 
-  if (trend === "BULLISH" && candle === "BULLISH" && nearSupport) {
-    direction = "BUY";
-  } else if (
-    trend === "BEARISH" && candle === "BEARISH" && nearResistance
-  ) {
-    direction = "SELL";
+  if (trend === "BULLISH" && candle === "BULLISH") {
+    if (nearSupport) {
+      direction = "BUY";
+      reason = "Bullish pullback dekat support.";
+    } else if (breakout) {
+      direction = "BUY";
+      reason = "Breakout resistance. Waspadai false breakout.";
+    }
+  }
+
+  if (trend === "BEARISH" && candle === "BEARISH") {
+    if (nearResistance) {
+      direction = "SELL";
+      reason = "Bearish pullback dekat resistance.";
+    } else if (breakdown) {
+      direction = "SELL";
+      reason = "Breakdown support. Waspadai false breakdown.";
+    }
   }
 
   document.getElementById("direction").value = direction;
 
   if (direction === "WAIT") {
     output.innerHTML =
-      '<span class="wait">SIGNAL: WAIT</span><br>' +
-      "Belum ada kombinasi kondisi yang memenuhi aturan.";
+      '<span class="wait">SIGNAL: WAIT</span><br>' + reason;
     return;
   }
 
-  const entry = price;
-  const riskDistance = Math.max(
-    Math.abs(resistance - support) * 0.25,
-    price * 0.001
-  );
+  const riskDistance = Math.max(range * 0.10, price * 0.001);
 
+  const entry = price;
   const sl = direction === "BUY"
     ? entry - riskDistance
     : entry + riskDistance;
@@ -389,12 +386,13 @@ document.getElementById("risk").addEventListener("input", calculateRisk);functio
   output.innerHTML =
     '<span class="' + direction.toLowerCase() +
     '">SIGNAL: ' + direction + '</span><br>' +
-    "Entry: " + entry +
+    "Alasan: " + reason +
+    "<br>Entry: " + entry +
     "<br>Stop Loss: " + sl.toFixed(2) +
     "<br>TP1: " + tp1.toFixed(2) +
     "<br>TP2: " + tp2.toFixed(2) +
     "<br>RR: 1:1.5 dan 1:2" +
-    "<br><br>Simulasi aturan teknikal. Bukan sinyal terverifikasi.";
+    "<br><br>Simulasi aturan teknikal, bukan sinyal terverifikasi.";
 }
 </script>
 
