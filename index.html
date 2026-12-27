@@ -154,6 +154,44 @@
     src="https://s.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&interval=5&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=111e30&theme=dark&style=1&timezone=Asia%2FJakarta"
     loading="lazy">
   </iframe>
+</section><section class="card">
+  <h2>KAIRO SIGNAL ENGINE</h2>
+
+  <div class="grid">
+    <div>
+      <label>ARAH TREND</label>
+      <select id="trend">
+        <option value="BULLISH">BULLISH</option>
+        <option value="BEARISH">BEARISH</option>
+        <option value="SIDEWAYS">SIDEWAYS</option>
+      </select>
+    </div>
+
+    <div>
+      <label>KONFIRMASI CANDLE</label>
+      <select id="candle">
+        <option value="BULLISH">BULLISH</option>
+        <option value="BEARISH">BEARISH</option>
+        <option value="NONE">BELUM ADA</option>
+      </select>
+    </div>
+
+    <div>
+      <label>SUPPORT</label>
+      <input id="support" type="number" step="any" placeholder="Harga support">
+    </div>
+
+    <div>
+      <label>RESISTANCE</label>
+      <input id="resistance" type="number" step="any" placeholder="Harga resistance">
+    </div>
+  </div>
+
+  <button onclick="generateSignal()">GENERATE SIGNAL</button>
+
+  <div class="result" id="signalResult">
+    Menunggu input market...
+  </div>
 </section>
   <section class="card">
     <h2>TRADE ANALYSIS</h2>
@@ -286,7 +324,77 @@ function calculateRisk() {
 }
 
 document.getElementById("balance").addEventListener("input", calculateRisk);
-document.getElementById("risk").addEventListener("input", calculateRisk);
+document.getElementById("risk").addEventListener("input", calculateRisk);function generateSignal() {
+  const price = Number(document.getElementById("price").value);
+  const support = Number(document.getElementById("support").value);
+  const resistance = Number(document.getElementById("resistance").value);
+  const trend = document.getElementById("trend").value;
+  const candle = document.getElementById("candle").value;
+  const output = document.getElementById("signalResult");
+
+  if (!price || !support || !resistance ||
+      support >= resistance || price <= 0) {
+    output.textContent = "Periksa harga, support, dan resistance.";
+    return;
+  }
+
+  const nearSupport = (price - support) / price <= 0.002 &&
+                      price >= support;
+  const nearResistance = (resistance - price) / price <= 0.002 &&
+                         price <= resistance;
+
+  let direction = "WAIT";
+
+  if (trend === "BULLISH" && candle === "BULLISH" && nearSupport) {
+    direction = "BUY";
+  } else if (
+    trend === "BEARISH" && candle === "BEARISH" && nearResistance
+  ) {
+    direction = "SELL";
+  }
+
+  document.getElementById("direction").value = direction;
+
+  if (direction === "WAIT") {
+    output.innerHTML =
+      '<span class="wait">SIGNAL: WAIT</span><br>' +
+      "Belum ada kombinasi kondisi yang memenuhi aturan.";
+    return;
+  }
+
+  const entry = price;
+  const riskDistance = Math.max(
+    Math.abs(resistance - support) * 0.25,
+    price * 0.001
+  );
+
+  const sl = direction === "BUY"
+    ? entry - riskDistance
+    : entry + riskDistance;
+
+  const tp1 = direction === "BUY"
+    ? entry + riskDistance * 1.5
+    : entry - riskDistance * 1.5;
+
+  const tp2 = direction === "BUY"
+    ? entry + riskDistance * 2
+    : entry - riskDistance * 2;
+
+  document.getElementById("entry").value = entry;
+  document.getElementById("sl").value = sl.toFixed(2);
+  document.getElementById("tp1").value = tp1.toFixed(2);
+  document.getElementById("tp2").value = tp2.toFixed(2);
+
+  output.innerHTML =
+    '<span class="' + direction.toLowerCase() +
+    '">SIGNAL: ' + direction + '</span><br>' +
+    "Entry: " + entry +
+    "<br>Stop Loss: " + sl.toFixed(2) +
+    "<br>TP1: " + tp1.toFixed(2) +
+    "<br>TP2: " + tp2.toFixed(2) +
+    "<br>RR: 1:1.5 dan 1:2" +
+    "<br><br>Simulasi aturan teknikal. Bukan sinyal terverifikasi.";
+}
 </script>
 
 </body>
